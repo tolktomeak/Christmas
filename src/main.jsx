@@ -1,0 +1,33 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Heart, ArrowRight } from 'lucide-react';
+import photo1 from './assests/pics/1.jpeg';
+import photo2 from './assests/pics/2.jpeg';
+import photo3 from './assests/pics/3.jpeg';
+import photo4 from './assests/pics/4.jpeg';
+import photo5 from './assests/pics/5.jpeg';
+import './style.css';
+import { Memory, Catch, Puzzle } from './Games';
+
+const initialPhotos = [photo1, photo2, photo3, photo4, photo5].map((url, i) => ({ name: `friend-photo-${i + 1}`, url }));
+
+
+function Progress({ earned, onOpen }) {
+  return <div className="journey"><div><span className="eyebrow">A LITTLE CHRISTMAS QUEST</span><h3>Three games. Three stars. One surprise.</h3><p>Earn a star in each game to unwrap a note from your friend.</p></div><div className="journey-rewards">{['memory','catch','puzzle'].map((game,i)=><span key={game} className={earned.includes(game)?'earned':''} aria-label={`${game}: ${earned.includes(game)?'star earned':'not yet earned'}`}>&#9733;<small>{['Match','Catch','Puzzle'][i]}</small></span>)}<button className="primary" disabled={earned.length<3} onClick={onOpen}>{earned.length<3?`${earned.length}/3 earned`:'Unwrap note'}</button></div></div>;
+}
+function App() {
+  const photos=initialPhotos;
+  const [view,setView]=useState('home'),[letter,setLetter]=useState(false);
+  const [earned,setEarned]=useState(()=>{try {const value=JSON.parse(localStorage.getItem('winter-stars')||'[]');return Array.isArray(value)?[...new Set(value.filter(v=>['memory','catch','puzzle'].includes(v)))]:[];}catch{return [];}});
+  const onWin=useCallback(game=>setEarned(list=>list.includes(game)?list:[...list,game]),[]);
+  useEffect(()=>{try{localStorage.setItem('winter-stars',JSON.stringify(earned));}catch{}},[earned]);
+  const startMemory=()=>setView('memory'),launchCatch=()=>setView('hunt'),back=()=>setView('home');
+  useEffect(()=>{window.scrollTo(0,0);},[view]);
+  return <div className="app"><div className="grain"/>
+<header className="topbar"><a className="brand" onClick={back}><span className="brand-icon">✳</span> LITTLE WINTER MAGIC</a><div className="top-right"><span className="season">MADE JUST FOR YOU</span><span className="friend-tag"><Heart size={13}/> A GIFT FOR A FRIEND</span></div></header>{view==='home'? <main className="home"><section className="hero"><div className="hero-copy"><div className="eyebrow"><span/> A LITTLE CHRISTMAS GIFT FOR MY FRIEND</div><h1>Merry Christmas,<br/><em>bestie.</em></h1><p className="intro">A little bundle of games, giggles, and favorite-friend energy. Made just for you.</p><button className="primary" onClick={startMemory}>Let’s play <ArrowRight size={17}/></button><div className="hand-note"><span>☟</span> three tiny games, one very good friend</div></div><div className="hero-art"><div className="spark s1">✦</div><div className="spark s2">✧</div><div className="orb orb-a"/><div className="orb orb-b"/><div className="tree"> <span className="tree-star">✦</span><div className="tier t1"/><div className="tier t2"/><div className="tier t3"/><div className="trunk"/><span className="bauble ba1">●</span><span className="bauble ba2">●</span><span className="bauble ba3">●</span></div><div className="gift gift-a">🎁</div><div className="gift gift-b">🎁</div><div className="photo-stub">{photos[0]?<img src={photos[0].url}/>:<span>📸</span>}<small>{photos[0]?'OUR FAVORITE MOMENT':'YOUR PHOTOS GO HERE'}</small></div><div className="art-caption">all the cozy things <Heart size={13} fill="currentColor"/></div></div></section>
+  <Progress earned={earned} onOpen={()=>setLetter(true)}/><section className="games"><div className="section-heading"><div><span className="eyebrow">PICK YOUR LITTLE ADVENTURE</span><h2>Three ways to <em>play.</em></h2></div><span className="tiny-star">✳</span></div><div className="game-grid"><button className="game-card card-peach" onClick={startMemory}><div className="card-top"><span className="number">01 / MEMORY</span><span className="arrow-circle"><ArrowRight size={15}/></span></div><div className="game-illustration memory-illus"><span>🎁</span><span>?</span><span>🎄</span></div><h3>Photo memory</h3><p>Choose a level, peek once, and find every matching photo.</p><div className="card-foot"><span>{Math.min(6,photos.length)} PHOTO PAIRS</span><span>↗</span></div></button><button className="game-card card-green" onClick={launchCatch}><div className="card-top"><span className="number">02 / STAR CATCH</span><span className="arrow-circle"><ArrowRight size={15}/></span></div><div className="game-illustration hunt-illus"><span>🔍</span><span>✦</span><span>🎁</span></div><h3>The Christmas catch</h3><p>Move your basket, catch presents, and dodge the coal.</p><div className="card-foot"><span>30 SECONDS / 100 POINTS</span><span>↗</span></div></button><button className="game-card card-blue" onClick={()=>setView('puzzle')}><div className="card-top"><span className="number">03 / PHOTO PUZZLE</span><span className="arrow-circle"><ArrowRight size={15}/></span></div><div className="game-illustration quiz-illus"><span>💌</span><span>♥</span><span>✨</span></div><h3>A picture in pieces</h3><p>Swap the pieces to put her photos back together.</p><div className="card-foot"><span>5 PHOTOS / 9 PIECES</span><span>↗</span></div></button></div></section>
+  <footer><span>WRAPPED WITH EXTRA LOVE</span><span>✳</span><span>HAPPY HOLIDAYS, BESTIE</span></footer></main> : <main className="play-page"><button className="back" onClick={back}>&larr; BACK TO THE GIFT</button>{view==='memory'?<Memory photos={photos} onWin={onWin}/>:view==='hunt'?<Catch onWin={onWin}/>:<Puzzle photos={photos} onWin={onWin}/>}<Progress earned={earned} onOpen={()=>setLetter(true)}/></main>}
+  {letter&&<div className="letter-backdrop" onClick={()=>setLetter(false)}><section role="dialog" aria-modal="true" aria-label="Your Christmas note" className="christmas-letter" onClick={e=>e.stopPropagation()}><button className="letter-close" autoFocus onClick={()=>setLetter(false)} aria-label="Close note">&#215;</button><span className="reward-stars">&#10022; &#10022; &#10022;</span><h2>Merry Christmas,<br/><em>my friend.</em></h2><p>Here's to all the laughs, the random conversations, and the little moments that make a friendship special.</p><p>I hope your Christmas is full of good food, happy surprises, and plenty of reasons to smile. Thanks for being you.</p><span className="letter-signature">A little gift, made just for you.</span><button className="primary" onClick={()=>{setLetter(false);back();}}>Back to the games</button></section></div>}
+  </div>;
+}
+createRoot(document.getElementById('root')).render(<App/>);
